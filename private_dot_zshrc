@@ -207,7 +207,7 @@ alias lla='ls -lah'
 alias lt='ls --tree --level=2'
 alias tree='eza --tree'
 alias lg='ls -lah --git'
-alias l='eza --classify=always'
+alias l='ls --classify=always'
 autoload -Uz rm y
 
 # -- Prompt and External Integrations ----------------------------------------
