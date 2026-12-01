@@ -199,8 +199,14 @@ fi
 
 # -- Aliases and Autoloaded Functions ----------------------------------------
 
-alias ll='eza -l'
-alias la='eza -A'
+# eza
+alias ls='eza --icons=auto --group-directories-first'
+alias ll='ls -lh'
+alias la='ls -a'
+alias lla='ls -lah'
+alias lt='ls --tree --level=2'
+alias tree='eza --tree'
+alias lg='ls -lah --git'
 alias l='eza --classify=always'
 autoload -Uz rm y
 
