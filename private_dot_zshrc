@@ -205,7 +205,6 @@ alias ll='ls -lh'
 alias la='ls -a'
 alias lla='ls -lah'
 alias lt='ls --tree --level=2'
-alias tree='eza --tree'
 alias lg='ls -lah --git'
 alias l='ls --classify=always'
 autoload -Uz rm y
