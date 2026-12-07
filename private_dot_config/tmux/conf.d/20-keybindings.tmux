@@ -63,6 +63,8 @@ bind -N "Split the pane vertically" '"' split-window -v -c "#{pane_current_path}
 bind -N "Toggle synchronized input" = setw synchronize-panes
 
 # Copy mode
+unbind -T prefix [
+unbind -T prefix PPage
 bind -N "Enter copy mode" v copy-mode
 bind -N "Choose a paste buffer" P choose-buffer
 bind -T copy-mode-vi v send-keys -X begin-selection

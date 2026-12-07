@@ -131,7 +131,7 @@ Pane 从 `1` 开始编号。
 
 | 快捷键 | 功能 |
 |---|---|
-| `prefix + v` / `prefix + [` | 进入 copy mode |
+| `prefix + v` | 进入 copy mode |
 | `v` | 开始选择 |
 | `V` | 选择整行 |
 | `Ctrl-v` | 切换矩形选择 |
