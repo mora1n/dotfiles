@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly plugin_id="herdr.auto-title"
+readonly old_plugin_id="herdr-automatic-rename"
+
+for required_command in bash herdr jq; do
+  if ! command -v "$required_command" >/dev/null 2>&1; then
+    printf 'install-herdr-auto-title: required command not found: %s\n' "$required_command" >&2
+    exit 1
+  fi
+done
+
+installed_matches_stable() {
+  jq -e --arg id "$plugin_id" '
+    [.result.plugins[] | select(.plugin_id == $id)] as $matches
+    | ($matches | length) == 1
+      and $matches[0].enabled
+      and $matches[0].source.owner == "kryptamine"
+      and $matches[0].source.repo == "herdr-auto-title"
+      and $matches[0].source.requested_ref == "stable"
+      and any($matches[0].actions[]; .id == "restart")
+  ' <<<"$plugins_json" >/dev/null
+}
+
+plugins_json=$(herdr plugin list --json)
+if ! installed_matches_stable; then
+  herdr plugin install kryptamine/herdr-auto-title --ref stable --yes
+  herdr plugin enable "$plugin_id"
+  plugins_json=$(herdr plugin list --json)
+fi
+
+if ! installed_matches_stable; then
+  printf 'install-herdr-auto-title: installed plugin metadata did not match stable ref\n' >&2
+  exit 1
+fi
+
+old_path=$(jq -r --arg id "$old_plugin_id" \
+  '[.result.plugins[] | select(.plugin_id == $id)][0].source.managed_path // empty' \
+  <<<"$plugins_json")
+if [ -n "$old_path" ]; then
+  if [ -r "$old_path/automatic-rename.sh" ]; then
+    bash "$old_path/automatic-rename.sh" --clear || true
+  fi
+  herdr plugin uninstall "$old_plugin_id"
+fi
+
+# Herdr retains checkout caches on uninstall; existing shells still know this path.
+shopt -s nullglob
+for old_dir in \
+  "$HOME"/.config/herdr/plugins/github-installations/herdr-automatic-rename-* \
+  "$HOME"/.config/herdr/plugins/github/herdr-automatic-rename-*; do
+  rm -rf -- "$old_dir"
+  printf 'Removed old plugin checkout: %s\n' "$old_dir"
+done
+rm -rf -- "${XDG_STATE_HOME:-$HOME/.local/state}/herdr-automatic-rename"
