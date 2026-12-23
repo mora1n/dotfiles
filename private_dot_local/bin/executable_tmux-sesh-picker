@@ -7,7 +7,7 @@ die() {
   exit 1
 }
 
-for required_command in fd fzf fzf-tmux git jq realpath sesh tmux; do
+for required_command in fd fzf git jq realpath sesh tmux; do
   command -v "$required_command" >/dev/null 2>&1 || die "required command not found: $required_command"
 done
 
@@ -90,7 +90,7 @@ open_picker() {
   printf -v root_q '%q' "$root"
 
   set +e
-  selection=$(print_records all "$root" | fzf-tmux -p 80%,70% \
+  selection=$(print_records all "$root" | fzf --tmux 80%,70% \
     --no-sort --ansi --layout=reverse --delimiter=$'\t' --with-nth=1 --nth=1 \
     --border-label ' sesh ' --prompt '⚡  ' \
     --header '  ^a all ^t tmux ^g configs ^x zoxide ^d tmux kill ^f find' \
