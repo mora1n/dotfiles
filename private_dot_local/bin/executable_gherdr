@@ -1,5 +1,9 @@
 #!/usr/bin/env sh
 
+if [ "$#" -gt 0 ]; then
+    exec herdr "$@"
+fi
+
 sessions_json="$(herdr session list --json)" || exit $?
 session="$(
     printf '%s\n' "$sessions_json" |
@@ -7,18 +11,17 @@ session="$(
             (if (.sessions | type) != "array" then
                  error("sessions must be an array")
              else
-                 [.sessions[].name]
-             end) as $names |
-            if ($names | index("main")) != null then "main"
-            elif ($names | index("default")) != null then "default"
-            elif ($names | length) > 0 then $names[0]
-            else "/create-main"
+                 [.sessions[] | select(.running == true)]
+             end) as $running |
+            if any($running[]; .default == true) then "/default"
+            elif ($running | length) > 0 then $running[0].name
+            else "/default"
             end
         '
 )" || exit $?
 
-if [ "$session" != "/create-main" ]; then
-    exec herdr session attach "$session"
+if [ "$session" = "/default" ] || [ "$session" = "default" ]; then
+    exec herdr
 fi
 
-exec herdr --session main
+exec herdr session attach "$session"
