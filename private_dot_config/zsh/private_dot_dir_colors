@@ -1,148 +1,260 @@
-# ============================================================================
-# Dracula Pro Theme for LS_COLORS
-# 基于 Alacritty Dracula Pro 主题完整适配
-# ============================================================================
+# Configuration file for dircolors, a utility to help you set the
+# LS_COLORS environment variable used by GNU ls with the --color option.
 
-# 基础文件类型
-DIR 01;34              # 目录 - 亮蓝色 (Dracula blue)
-LINK 01;36             # 符号链接 - 亮青色 (Dracula cyan)
-EXEC 01;32             # 可执行文件 - 亮绿色 (Dracula green) ✨
-ORPHAN 01;31           # 孤立链接 - 亮红色
-MISSING 01;31          # 缺失文件 - 亮红色
+# Copyright (C) 1996-2025 Free Software Foundation, Inc.
+# Copying and distribution of this file, with or without modification,
+# are permitted provided the copyright notice and this notice are preserved.
 
-# 特殊文件类型
-SOCK 00;35             # 套接字 - 紫色
-FIFO 00;33             # 管道 - 黄色
-BLK 01;36              # 块设备 - 亮青色
-CHR 01;33              # 字符设备 - 亮黄色
-DOOR 01;35             # Door - 亮紫色
+#
+# The keywords COLOR, OPTIONS, and EIGHTBIT (honored by the
+# slackware version of dircolors) are recognized but ignored.
 
-# 权限特殊文件
-SETUID 30;41           # setuid - 黑底红字
-SETGID 30;46           # setgid - 黑底青字
-STICKY 30;44           # sticky - 黑底蓝字
-STICKY_OTHER_WRITABLE 30;42  # sticky+ow - 黑底绿字
-OTHER_WRITABLE 30;43   # 其他可写 - 黑底黄字
+# Global config options can be specified before TERM or COLORTERM entries
 
-# ============================================================================
-# 压缩文件 - 亮红色 (Dracula red)
-# ============================================================================
-.tar 01;31
-.tgz 01;31
-.arc 01;31
-.arj 01;31
-.taz 01;31
-.lha 01;31
-.lz4 01;31
-.lzh 01;31
-.lzma 01;31
-.tlz 01;31
-.txz 01;31
-.tzo 01;31
-.t7z 01;31
-.zip 01;31
-.z 01;31
-.dz 01;31
-.gz 01;31
-.lrz 01;31
-.lz 01;31
-.lzo 01;31
-.xz 01;31
-.zst 01;31
-.tzst 01;31
-.bz2 01;31
-.bz 01;31
-.tbz 01;31
-.tbz2 01;31
-.tz 01;31
-.deb 01;31
-.rpm 01;31
-.jar 01;31
-.war 01;31
-.ear 01;31
-.sar 01;31
-.rar 01;31
-.alz 01;31
-.ace 01;31
-.zoo 01;31
-.cpio 01;31
-.7z 01;31
-.rz 01;31
-.cab 01;31
-.wim 01;31
-.swm 01;31
-.dwm 01;31
-.esd 01;31
+# ===================================================================
+# Terminal filters
+# ===================================================================
+# Below are TERM or COLORTERM entries, which can be glob patterns, which
+# restrict following config to systems with matching environment variables.
+COLORTERM ?*
+TERM Eterm
+TERM ansi
+TERM *color*
+TERM con[0-9]*x[0-9]*
+TERM cons25
+TERM console
+TERM cygwin
+TERM *direct*
+TERM dtterm
+TERM gnome
+TERM hurd
+TERM jfbterm
+TERM konsole
+TERM kterm
+TERM linux
+TERM linux-c
+TERM mlterm
+TERM putty
+TERM rxvt*
+TERM screen*
+TERM st
+TERM terminator
+TERM tmux*
+TERM vt48;2;98;114;164
+TERM vt220
+TERM xterm*
 
-# ============================================================================
-# 图片文件 - 亮紫色 (Dracula magenta)
-# ============================================================================
-.jpg 01;35
-.jpeg 01;35
-.mjpg 01;35
-.mjpeg 01;35
-.gif 01;35
-.bmp 01;35
-.pbm 01;35
-.pgm 01;35
-.ppm 01;35
-.tga 01;35
-.xbm 01;35
-.xpm 01;35
-.tif 01;35
-.tiff 01;35
-.png 01;35
-.svg 01;35
-.svgz 01;35
-.mng 01;35
-.pcx 01;35
-.webp 01;35
-.ico 01;35
+# ===================================================================
+# Basic file attributes
+# ===================================================================
+# Below are the color init strings for the basic file types.
+# One can use codes for 256 or more colors supported by modern terminals.
+# The default color codes use the capabilities of an 8 color terminal
+# with some additional attributes as per the following codes:
+# Attribute codes:
+# 00=none 01=bold 04=underscore 05=blink 07=reverse 08=concealed
+# Text color codes:
+# 38;2;33;34;44=black 38;2;255;85;85=red 38;2;80;250;123=green 38;2;241;250;140=yellow 38;2;189;147;249=blue 38;2;255;121;198=magenta 38;2;139;233;253=cyan 38;2;248;248;242=white
+# Background color codes:
+# 48;2;33;34;44=black 48;2;255;85;85=red 48;2;80;250;123=green 48;2;241;250;140=yellow 48;2;189;147;249=blue 48;2;255;121;198=magenta 48;2;139;233;253=cyan 48;2;248;248;242=white
+#NORMAL 00	# no color code at all
+#FILE 00	# regular file: use no color at all
+RESET 0		# reset to "normal" color
+DIR 01;38;2;189;147;249	# directory
+LINK 01;38;2;139;233;253	# symbolic link.  (If you set this to 'target' instead of a
+                # numerical value, the color is as for the file pointed to.)
+MULTIHARDLINK 00	# regular file with more than one link
+FIFO 48;2;33;34;44;38;2;241;250;140	# pipe
+SOCK 01;38;2;255;121;198	# socket
+DOOR 01;38;2;255;121;198	# door
+BLK 48;2;33;34;44;38;2;241;250;140;01	# block device driver
+CHR 48;2;33;34;44;38;2;241;250;140;01	# character device driver
+ORPHAN 48;2;33;34;44;38;2;255;85;85;01 # symlink to nonexistent file, or non-stat'able file ...
+MISSING 00      # ... and the files they point to
+SETUID 38;2;248;248;242;48;2;255;85;85	# regular file that is setuid (u+s)
+SETGID 38;2;33;34;44;48;2;241;250;140	# regular file that is setgid (g+s)
+CAPABILITY 00	# regular file with capability (very expensive to lookup)
+STICKY_OTHER_WRITABLE 38;2;33;34;44;48;2;80;250;123 # dir that is sticky and other-writable (+t,o+w)
+OTHER_WRITABLE 38;2;189;147;249;48;2;80;250;123 # dir that is other-writable (o+w) and not sticky
+STICKY 38;2;248;248;242;48;2;189;147;249	# dir with the sticky bit set (+t) and not other-writable
 
-# ============================================================================
-# 音频/视频文件 - 亮黄色 (Dracula yellow)
-# ============================================================================
-.mov 01;33
-.mpg 01;33
-.mpeg 01;33
-.m2v 01;33
-.mkv 01;33
-.webm 01;33
-.ogm 01;33
-.mp4 01;33
-.m4v 01;33
-.mp4v 01;33
-.vob 01;33
-.qt 01;33
-.nuv 01;33
-.wmv 01;33
-.asf 01;33
-.rm 01;33
-.rmvb 01;33
-.flc 01;33
-.avi 01;33
-.fli 01;33
-.flv 01;33
-.gl 01;33
-.dl 01;33
-.xcf 01;33
-.xwd 01;33
-.yuv 01;33
-.cgm 01;33
-.emf 01;33
-.aac 01;33
-.au 01;33
-.flac 01;33
-.m4a 01;33
-.mid 01;33
-.midi 01;33
-.mka 01;33
-.mp3 01;33
-.mpc 01;33
-.ogg 01;33
-.ra 01;33
-.wav 01;33
-.oga 01;33
-.opus 01;33
-.spx 01;33
-.xspf 01;33
+# This is for regular files with execute permission:
+EXEC 01;38;2;80;250;123
+
+# ===================================================================
+# File extension attributes
+# ===================================================================
+# List any file extensions like '.gz' or '.tar' that you would like ls
+# to color below. Put the suffix, a space, and the color init string.
+# (and any comments you want to add after a '#').
+# Suffixes are matched case insensitively, but if you define different
+# init strings for separate cases, those will be honored.
+#
+
+# If you use DOS-style suffixes, you may want to uncomment the following:
+#.cmd 01;38;2;80;250;123 # executables (bright green)
+#.exe 01;38;2;80;250;123
+#.com 01;38;2;80;250;123
+#.btm 01;38;2;80;250;123
+#.bat 01;38;2;80;250;123
+# Or if you want to color scripts even if they do not have the
+# executable bit actually set.
+#.sh  01;38;2;80;250;123
+#.csh 01;38;2;80;250;123
+
+# archives or compressed (bright red)
+.7z  01;38;2;255;85;85
+.ace 01;38;2;255;85;85
+.alz 01;38;2;255;85;85
+.apk 01;38;2;255;85;85
+.arc 01;38;2;255;85;85
+.arj 01;38;2;255;85;85
+.bz  01;38;2;255;85;85
+.bz2 01;38;2;255;85;85
+.cab 01;38;2;255;85;85
+.cpio 01;38;2;255;85;85
+.crate 01;38;2;255;85;85
+.deb 01;38;2;255;85;85
+.drpm 01;38;2;255;85;85
+.dwm 01;38;2;255;85;85
+.dz  01;38;2;255;85;85
+.ear 01;38;2;255;85;85
+.egg 01;38;2;255;85;85
+.esd 01;38;2;255;85;85
+.gz  01;38;2;255;85;85
+.jar 01;38;2;255;85;85
+.lha 01;38;2;255;85;85
+.lrz 01;38;2;255;85;85
+.lz  01;38;2;255;85;85
+.lz4 01;38;2;255;85;85
+.lzh 01;38;2;255;85;85
+.lzma 01;38;2;255;85;85
+.lzo 01;38;2;255;85;85
+.pyz 01;38;2;255;85;85
+.rar 01;38;2;255;85;85
+.rpm 01;38;2;255;85;85
+.rz  01;38;2;255;85;85
+.sar 01;38;2;255;85;85
+.swm 01;38;2;255;85;85
+.t7z 01;38;2;255;85;85
+.tar 01;38;2;255;85;85
+.taz 01;38;2;255;85;85
+.tbz 01;38;2;255;85;85
+.tbz2 01;38;2;255;85;85
+.tgz 01;38;2;255;85;85
+.tlz 01;38;2;255;85;85
+.txz 01;38;2;255;85;85
+.tz  01;38;2;255;85;85
+.tzo 01;38;2;255;85;85
+.tzst 01;38;2;255;85;85
+.udeb 01;38;2;255;85;85
+.war 01;38;2;255;85;85
+.whl 01;38;2;255;85;85
+.wim 01;38;2;255;85;85
+.xz  01;38;2;255;85;85
+.z   01;38;2;255;85;85
+.zip 01;38;2;255;85;85
+.zoo 01;38;2;255;85;85
+.zst 01;38;2;255;85;85
+
+# image formats
+.avif 01;38;2;255;121;198
+.jpg 01;38;2;255;121;198
+.jpeg 01;38;2;255;121;198
+.jxl 01;38;2;255;121;198
+.mjpg 01;38;2;255;121;198
+.mjpeg 01;38;2;255;121;198
+.gif 01;38;2;255;121;198
+.bmp 01;38;2;255;121;198
+.pbm 01;38;2;255;121;198
+.pgm 01;38;2;255;121;198
+.ppm 01;38;2;255;121;198
+.tga 01;38;2;255;121;198
+.xbm 01;38;2;255;121;198
+.xpm 01;38;2;255;121;198
+.tif 01;38;2;255;121;198
+.tiff 01;38;2;255;121;198
+.png 01;38;2;255;121;198
+.svg 01;38;2;255;121;198
+.svgz 01;38;2;255;121;198
+.mng 01;38;2;255;121;198
+.pcx 01;38;2;255;121;198
+.mov 01;38;2;255;121;198
+.mpg 01;38;2;255;121;198
+.mpeg 01;38;2;255;121;198
+.m2v 01;38;2;255;121;198
+.mkv 01;38;2;255;121;198
+.webm 01;38;2;255;121;198
+.webp 01;38;2;255;121;198
+.ogm 01;38;2;255;121;198
+.mp4 01;38;2;255;121;198
+.m4v 01;38;2;255;121;198
+.mp4v 01;38;2;255;121;198
+.vob 01;38;2;255;121;198
+.qt  01;38;2;255;121;198
+.nuv 01;38;2;255;121;198
+.wmv 01;38;2;255;121;198
+.asf 01;38;2;255;121;198
+.rm  01;38;2;255;121;198
+.rmvb 01;38;2;255;121;198
+.flc 01;38;2;255;121;198
+.avi 01;38;2;255;121;198
+.fli 01;38;2;255;121;198
+.flv 01;38;2;255;121;198
+.gl 01;38;2;255;121;198
+.dl 01;38;2;255;121;198
+.xcf 01;38;2;255;121;198
+.xwd 01;38;2;255;121;198
+.yuv 01;38;2;255;121;198
+.cgm 01;38;2;255;121;198
+.emf 01;38;2;255;121;198
+
+# https://wiki.xiph.org/MIME_Types_and_File_Extensions
+.ogv 01;38;2;255;121;198
+.ogx 01;38;2;255;121;198
+
+# audio formats
+.aac 00;38;2;139;233;253
+.au 00;38;2;139;233;253
+.flac 00;38;2;139;233;253
+.m4a 00;38;2;139;233;253
+.mid 00;38;2;139;233;253
+.midi 00;38;2;139;233;253
+.mka 00;38;2;139;233;253
+.mp3 00;38;2;139;233;253
+.mpc 00;38;2;139;233;253
+.ogg 00;38;2;139;233;253
+.ra 00;38;2;139;233;253
+.wav 00;38;2;139;233;253
+
+# https://wiki.xiph.org/MIME_Types_and_File_Extensions
+.oga 00;38;2;139;233;253
+.opus 00;38;2;139;233;253
+.spx 00;38;2;139;233;253
+.xspf 00;38;2;139;233;253
+
+# backup files
+*~ 00;38;2;98;114;164
+*# 00;38;2;98;114;164
+.bak 00;38;2;98;114;164
+.crdownload 00;38;2;98;114;164
+.dpkg-dist 00;38;2;98;114;164
+.dpkg-new 00;38;2;98;114;164
+.dpkg-old 00;38;2;98;114;164
+.dpkg-tmp 00;38;2;98;114;164
+.old 00;38;2;98;114;164
+.orig 00;38;2;98;114;164
+.part 00;38;2;98;114;164
+.rej 00;38;2;98;114;164
+.rpmnew 00;38;2;98;114;164
+.rpmorig 00;38;2;98;114;164
+.rpmsave 00;38;2;98;114;164
+.swp 00;38;2;98;114;164
+.tmp 00;38;2;98;114;164
+.ucf-dist 00;38;2;98;114;164
+.ucf-new 00;38;2;98;114;164
+.ucf-old 00;38;2;98;114;164
+
+#
+# Subsequent TERM or COLORTERM entries, can be used to add / override
+# config specific to those matching environment variables.
