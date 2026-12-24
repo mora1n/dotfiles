@@ -143,6 +143,12 @@ eval "$(uv generate-shell-completion bash)"
 eval "$(uvx --generate-shell-completion bash)"
 # <<< uv <<<
 
+# >>> fnm >>>
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --use-on-cd --corepack-enabled --shell bash)"
+fi
+# <<< fnm <<<
+
 # >>> starship >>>
 eval "$(starship init bash)"
 # <<< starship <<<

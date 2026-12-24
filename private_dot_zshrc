@@ -26,11 +26,7 @@ export EZA_COLORS="uu=36:uR=31:un=35:gu=37:da=2;34:ur=34:uw=95:ux=36:ue=36:gr=34
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 
-# NVM and zsh-vi-mode plugin settings.
-export NVM_DIR="$HOME/.nvm"
-NVM_LAZY_LOAD=true
-NVM_AUTO_USE=false
-NVM_COMPLETION=false
+# zsh-vi-mode plugin settings.
 ZVM_CURSOR_STYLE_ENABLED=true
 ZVM_INSERT_MODE_CURSOR=$'\e[5 q'
 ZVM_NORMAL_MODE_CURSOR=$'\e[1 q'
@@ -221,6 +217,10 @@ if [[ ${TERM-} != dumb && ${+commands[starship]} ]]; then
 fi
 if (( ${+commands[zoxide]} )); then
   tool_init=$(zoxide init zsh) || return
+  eval "$tool_init" || return
+fi
+if (( ${+commands[fnm]} )); then
+  tool_init=$(fnm env --use-on-cd --corepack-enabled --shell zsh) || return
   eval "$tool_init" || return
 fi
 unset tool_init

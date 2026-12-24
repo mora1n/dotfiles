@@ -17,7 +17,6 @@ zmodule Aloxaf/fzf-tab
 # Line editor plugins load after completion initialization.
 zmodule zsh-users/zsh-history-substring-search
 zmodule zsh-users/zsh-autosuggestions
-zmodule lukechilds/zsh-nvm --if '[[ -r $NVM_DIR/nvm.sh ]]'
 zmodule jeffreytse/zsh-vi-mode
 # Dracula styles must load before the syntax highlighter.
 zmodule dracula/zsh-syntax-highlighting --name dracula-syntax-highlighting --source zsh-syntax-highlighting.sh
