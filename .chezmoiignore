@@ -19,6 +19,7 @@ README.md
 # Antidote is cloned locally by ~/.config/zsh/bootstrap.zsh.
 .config/zsh/.antidote
 .config/zsh/.antidote/**
+.config/zsh/lib/*.zwc
 
 # Zsh completion dumps and caches are local runtime state.
 .cache/zsh

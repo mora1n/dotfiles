@@ -4,16 +4,12 @@
 
 # -- Environment and Paths ---------------------------------------------------
 
-ZDOTDIR=$HOME
 typeset -g ZSH_CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
-[[ -d $ZSH_CACHE_DIR/completions ]] || command mkdir -p -- "$ZSH_CACHE_DIR/completions" || return
-
 export ANTIDOTE_HOME=$ZSH_CACHE_DIR/antidote
-export GTK_IM_MODULE=ibus
-export QT_IM_MODULE=ibus
-export XMODIFIERS=@im=ibus
 export EDITOR=nvim
 export VISUAL=nvim
+export PAGER=less
+export LESS='-g -i -M -R -S -w -z-4'
 export VCPKG_ROOT="$HOME/vcpkg"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01;32:quote=01'
 export EZA_COLORS='uu=36:uR=31:un=35:gu=37:da=2;34:ur=34:uw=95:ux=36:ue=36:gr=34:gw=35:gx=36:tr=34:tw=35:tx=36:xx=95:'
@@ -25,103 +21,80 @@ path=("$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/go/bin "${path[@]}")
 fpath=("$HOME/.config/zsh/functions" "$ZSH_CACHE_DIR/completions" $fpath)
 [[ -d /usr/share/zsh/site-functions ]] && fpath=(/usr/share/zsh/site-functions $fpath)
 
-# -- Timestamp-Cached Tool Loaders (0 Startup Subprocesses) ------------------
+# -- Shell Options and History -----------------------------------------------
+
+HISTFILE=$HOME/.zhistory
+HISTSIZE=20000
+SAVEHIST=100000
+
+setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
+setopt EXTENDED_GLOB INTERACTIVE_COMMENTS NO_CLOBBER NO_BEEP
+setopt LONG_LIST_JOBS NO_BG_NICE NO_CHECK_JOBS NO_HUP
+setopt EXTENDED_HISTORY INC_APPEND_HISTORY HIST_FCNTL_LOCK NO_SHARE_HISTORY
+setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_SPACE HIST_REDUCE_BLANKS HIST_VERIFY NO_HIST_BEEP
+setopt ALWAYS_TO_END AUTO_LIST AUTO_MENU AUTO_PARAM_SLASH COMPLETE_IN_WORD
+setopt NO_FLOW_CONTROL NO_LIST_BEEP NO_MENU_COMPLETE
+
+# -- Timestamp Cache Helper (0 Startup Subprocesses) -------------------------
 
 _zsh_source_cached() {
   local cache=$ZSH_CACHE_DIR/$1.zsh dep=$2; shift 2
   if [[ ! -s $cache || $dep -nt $cache ]]; then
+    command mkdir -p -- "${cache:h}"
     "$@" >! "$cache" && zcompile -UR -- "$cache" || return
   fi
   source "$cache"
 }
 
-_zsh_gen_starship() {
-  local init p2
-  init=$(starship init zsh) && p2=$(starship prompt --continuation) || return
-  print -r -- "${init/PROMPT2=\"\$(*)\"/PROMPT2=${(q+)p2}}"
-}
-
-# Preload LS_COLORS before Zephyr color/completion plugins initialize.
 if (( ${+commands[dircolors]} )) && [[ -r $HOME/.config/zsh/.dir_colors ]]; then
   _zsh_source_cached dircolors "$HOME/.config/zsh/.dir_colors" \
     dircolors -b "$HOME/.config/zsh/.dir_colors"
 fi
 
-# Keep uv/uvx completions fresh before deferred compinit scans fpath.
 if (( ${+commands[uv]} )) && [[ ! -s $ZSH_CACHE_DIR/completions/_uv || ${commands[uv]} -nt $ZSH_CACHE_DIR/completions/_uv ]]; then
+  command mkdir -p -- "$ZSH_CACHE_DIR/completions"
   uv generate-shell-completion zsh >! "$ZSH_CACHE_DIR/completions/_uv"
 fi
 if (( ${+commands[uvx]} )) && [[ ! -s $ZSH_CACHE_DIR/completions/_uvx || ${commands[uvx]} -nt $ZSH_CACHE_DIR/completions/_uvx ]]; then
+  command mkdir -p -- "$ZSH_CACHE_DIR/completions"
   uvx --generate-shell-completion zsh >! "$ZSH_CACHE_DIR/completions/_uvx"
 fi
 
-# -- Plugin Settings and Antidote Static Bundle ------------------------------
+# -- Plugins, Completion and fzf-tab -----------------------------------------
 
-zstyle ':antidote:bundle' use-friendly-names 'yes'
-zstyle ':antidote:bundle:*' zcompile 'yes'
-zstyle ':antidote:static' zcompile 'yes'
-
-zstyle ':zephyr:plugin:environment' prepath "$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/go/bin
-zstyle ':zephyr:plugin:directory:alias' skip 'yes'
-zstyle ':zephyr:plugin:history' histfile "$HOME/.zhistory"
+zstyle ':zephyr:plugin:color:alias' skip 'yes'
 zstyle ':zephyr:plugin:completion' use-cache 'yes'
 zstyle ':zephyr:plugin:completion' immediate 'yes'
 
 ZVM_INIT_MODE=sourcing
+KEYTIMEOUT=1
 ZVM_CURSOR_STYLE_ENABLED=true
 ZVM_INSERT_MODE_CURSOR=$'\e[5 q'
 ZVM_NORMAL_MODE_CURSOR=$'\e[1 q'
-# The default NEX reader mishandles punctuation followed by another key.
 ZVM_READKEY_ENGINE=zle
 
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 ZSH_AUTOSUGGEST_USE_ASYNC=1
-ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_STRATEGY=(match_prev_cmd history)
 HISTORY_SUBSTRING_SEARCH_PREFIXED=1
 
-# zsh-vi-mode recreates keymaps; define hook before deferred zvm loads.
-_configure_vi_keybindings() {
-  local key widget
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
+zstyle ':completion:*' menu no
+zstyle ':completion:*:git-checkout:*' sort false
+zstyle ':completion:*:descriptions' format '[%d]'
 
-  if (( ${+widgets[fzf-file-widget]} )); then
-    for key widget in '^T' fzf-file-widget '\ec' fzf-cd-widget '^R' fzf-history-widget; do
-      zvm_bindkey viins "$key" "$widget"
-      zvm_bindkey vicmd "$key" "$widget"
-    done
-  fi
+typeset -g _dracula_fzf_colors='fg:#f8f8f2,bg:#282a36,hl:#bd93f9,fg+:#f8f8f2,bg+:#44475a,hl:#bd93f9,info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6,marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
+zstyle ':fzf-tab:*' switch-group '<' '>'
+zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
+zstyle ':fzf-tab:*' popup-min-size 50 12
+zstyle ':fzf-tab:*' fzf-flags --color="$_dracula_fzf_colors" ${TMUX:+--no-border}
+(( ${+commands[eza]} )) &&
+  zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'eza -1 --icons=auto --color=always $realpath'
 
-  for key in '^[[A' ${terminfo[kcuu1]:-}; do
-    [[ -n $key ]] && zvm_bindkey viins "$key" history-substring-search-up
-  done
-  for key in '^[[B' ${terminfo[kcud1]:-}; do
-    [[ -n $key ]] && zvm_bindkey viins "$key" history-substring-search-down
-  done
-  zvm_bindkey vicmd 'k' history-substring-search-up
-  zvm_bindkey vicmd 'j' history-substring-search-down
-
-  for key widget in \
-    '^[[1;5C' forward-word      '^[^[[C' forward-word \
-    '^[[1;5D' backward-word     '^[^[[D' backward-word \
-    '^[[H'    beginning-of-line '^[[1~'  beginning-of-line '^A' beginning-of-line \
-    '^[[F'    end-of-line       '^[[4~'  end-of-line       '^E' end-of-line \
-    "${terminfo[khome]:-}" beginning-of-line "${terminfo[kend]:-}" end-of-line \
-    "${terminfo[kRIT]:-^[[1;2C}" shift-select::forward-char \
-    "${terminfo[kLFT]:-^[[1;2D}" shift-select::backward-char \
-    "${terminfo[kri]:-^[[1;2A}"  shift-select::up-line \
-    "${terminfo[kind]:-^[[1;2B}" shift-select::down-line \
-    "${terminfo[kHOM]:-^[[1;2H}" shift-select::beginning-of-line \
-    "${terminfo[kEND]:-^[[1;2F}" shift-select::end-of-line \
-    '^[[1;6C' shift-select::forward-word \
-    '^[[1;6D' shift-select::backward-word \
-    '^[[1;6H' shift-select::beginning-of-buffer \
-    '^[[1;6F' shift-select::end-of-buffer
-  do
-    [[ -n $key ]] && zvm_bindkey viins "$key" "$widget"
-  done
-}
-zvm_after_init_commands+=(_configure_vi_keybindings)
-zvm_after_lazy_keybindings_commands+=(_configure_vi_keybindings)
+# -- Antidote Static Bundle, Aliases and Prompt ------------------------------
 
 typeset -g _antidote_txt=$HOME/.config/zsh/plugins.txt
 typeset -g _antidote_zsh=$ZSH_CACHE_DIR/antidote_plugins.zsh
@@ -131,6 +104,9 @@ if [[ ! -s $_antidote_zsh ]]; then
 fi
 if [[ $_antidote_txt -nt $_antidote_zsh && -r $HOME/.config/zsh/.antidote/antidote.zsh ]]; then
   (
+    zstyle ':antidote:bundle' use-friendly-names 'yes'
+    zstyle ':antidote:bundle:*' zcompile 'yes'
+    zstyle ':antidote:static' zcompile 'yes'
     source "$HOME/.config/zsh/.antidote/antidote.zsh"
     antidote bundle < "$_antidote_txt" >| "$_antidote_zsh"
   ) && zcompile -UR -- "$_antidote_zsh"
@@ -138,33 +114,7 @@ fi
 source "$_antidote_zsh" || return
 unset _antidote_txt _antidote_zsh
 
-# -- Shell Options, Completion and fzf-tab -----------------------------------
-
-# Set synchronously because zsh-defer runs plugins under LOCAL_OPTIONS.
-setopt AUTO_CD HIST_FCNTL_LOCK
-setopt ALWAYS_TO_END AUTO_LIST AUTO_MENU AUTO_PARAM_SLASH COMPLETE_IN_WORD
-setopt NO_FLOW_CONTROL NO_LIST_BEEP NO_MENU_COMPLETE NO_GLOB_DOTS
-
-zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
-zstyle ':completion:*' completer _complete _match _approximate
-zstyle ':completion:*:match:*' original only
-zstyle ':completion:*:approximate:*' max-errors 'reply=($((($#PREFIX+$#SUFFIX)/3))numeric)'
-zstyle ':completion:*' menu no
-zstyle ':completion:*:git-checkout:*' sort false
-zstyle ':completion:*:descriptions' format '[%d]'
-
-typeset -g _dracula_fzf_colors='fg:#f8f8f2,bg:#282a36,hl:#bd93f9,fg+:#f8f8f2,bg+:#44475a,hl:#bd93f9,info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6,marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
-
-zstyle ':fzf-tab:*' switch-group '<' '>'
-zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
-zstyle ':fzf-tab:*' popup-min-size 50 12
-zstyle ':fzf-tab:*' fzf-flags --color="$_dracula_fzf_colors" ${TMUX:+--no-border}
-(( ${+commands[eza]} )) &&
-  zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'eza -1 --icons=auto --color=always $realpath'
-
-# -- Aliases, Functions and Prompt -------------------------------------------
-
+alias grep='grep --color=auto'
 alias ls='eza --icons=auto --group-directories-first'
 alias ll='ls -lh'
 alias la='ls -a'
@@ -175,71 +125,20 @@ alias l='ls --classify=always'
 autoload -Uz rm y
 
 if [[ ${TERM-} != dumb && ${+commands[starship]} ]]; then
+  _zsh_gen_starship() {
+    local init p2
+    init=$(starship init zsh) && p2=$(starship prompt --continuation) || return
+    print -r -- "${init/PROMPT2=\"\$(*)\"/PROMPT2=${(q+)p2}}"
+  }
   local _starship_dep=${commands[starship]}
   [[ -r $STARSHIP_CONFIG && $STARSHIP_CONFIG -nt $_starship_dep ]] && _starship_dep=$STARSHIP_CONFIG
   _zsh_source_cached starship "$_starship_dep" _zsh_gen_starship
+  unfunction _zsh_gen_starship
   unset _starship_dep
 fi
 
-# -- Deferred Integrations (0 Subprocesses Before First Prompt) --------------
-
-_zsh_init_fzf_opts() {
-  if (( ${+commands[fzf]} && ${+widgets[fzf-file-widget]} )); then
-    export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border --bind=ctrl-k:kill-line --color=$_dracula_fzf_colors"
-    if (( ${+commands[fd]} )); then
-      export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
-      export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
-      export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-    fi
-    if (( ${+commands[eza]} )); then
-      # Zim's -1F preview lets eza consume the directory as --classify's value.
-      export FZF_CTRL_T_OPTS=${FZF_CTRL_T_OPTS// -1F / -1 --classify=always -- }
-      export FZF_ALT_C_OPTS=${FZF_ALT_C_OPTS// -1F / -1 --classify=always -- }
-    fi
-  fi
-  unset _dracula_fzf_colors
-}
-
-_zsh_init_zoxide() {
-  (( ${+commands[zoxide]} )) && _zsh_source_cached zoxide "${commands[zoxide]}" zoxide init zsh
-}
-
-_zsh_init_fnm() {
-  (( ${+commands[fnm]} )) || return 0
-  local fnm_init
-  fnm_init=$(fnm env --use-on-cd --corepack-enabled --shell zsh) || return
-  eval "$fnm_init"
-}
-
-if [[ -n ${TMUX-} && -n ${TMUX_PANE-} ]]; then
-  autoload -Uz add-zsh-hook
-  _sync_tmux_graphical_environment() {
-    local tmux_env
-    tmux_env=$(tmux show-environment -s -t "$TMUX_PANE" DISPLAY \; \
-      show-environment -s -t "$TMUX_PANE" XAUTHORITY) || return
-    eval "$tmux_env"
-  }
-  add-zsh-hook preexec _sync_tmux_graphical_environment
-fi
-
-antidote() {
-  unfunction antidote
-  source "$HOME/.config/zsh/.antidote/antidote.zsh"
-  antidote "$@"
-}
-
 if [[ -o zle && -t 0 ]]; then
-  zsh-defer -dmp _zsh_init_fzf_opts
-  zsh-defer -dmp _zsh_init_zoxide
-  zsh-defer -mp _zsh_init_fnm
-  if [[ -n ${TMUX-} && -n ${TMUX_PANE-} ]]; then
-    zsh-defer -dmp _sync_tmux_graphical_environment
-  fi
+  zsh-defer -mp source "$HOME/.config/zsh/lib/tools.zsh"
 else
-  _zsh_init_zoxide
-  _zsh_init_fnm
-  if [[ -n ${TMUX-} && -n ${TMUX_PANE-} ]]; then
-    _sync_tmux_graphical_environment
-  fi
-  unset _dracula_fzf_colors
+  source "$HOME/.config/zsh/lib/tools.zsh"
 fi

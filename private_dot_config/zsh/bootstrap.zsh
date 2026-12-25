@@ -38,7 +38,9 @@ _bootstrap_antidote() {
   }
 
   zcompile -UR -- "$static_file" || return
-  for plugin_file in "$ANTIDOTE_HOME"/*/(^*test*/)#*.zsh(|-theme)(N-.); do
+  for plugin_file in \
+    "$HOME/.config/zsh/lib"/*.zsh(N-.) \
+    "$ANTIDOTE_HOME"/*/(^*test*/)#*.zsh(|-theme)(N-.); do
     [[ $plugin_file.zwc -nt $plugin_file ]] || zcompile -UR -- "$plugin_file"
   done
 
