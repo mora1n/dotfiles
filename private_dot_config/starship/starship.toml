@@ -1,5 +1,8 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+scan_timeout = 10
+command_timeout = 200
+
 format = """
 $username\
 $hostname\

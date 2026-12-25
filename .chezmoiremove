@@ -4,3 +4,10 @@
 .config/herdr-automatic-rename/config.sh
 .config/zsh/.zimrc
 .config/zsh/.zim
+.config/fish/functions/z.fish
+.config/fish/conf.d/fnm.fish
+.config/fish/conf.d/fzf.fish
+.config/fish/conf.d/rustup.fish
+.config/fish/conf.d/theme.fish
+.config/fish/conf.d/uv.env.fish
+.config/fish/conf.d/zoxide.fish

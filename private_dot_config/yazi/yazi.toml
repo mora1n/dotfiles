@@ -25,21 +25,15 @@ extract_ouch = [
 ]
 open = [
 	{ run = "xdg-open %s1", orphan = true, desc = "Open with default app", for = "linux" },
-	{ run = "open %s", desc = "Open with default app", for = "macos" },
-	{ run = 'start "" %s1', orphan = true, desc = "Open with default app", for = "windows" },
 ]
 image_viewer = [
 	{ run = "qview %s", orphan = true, desc = "Open with qView", for = "unix" },
 ]
 play = [
 	{ run = "xdg-open %s1", orphan = true, desc = "Play with default app", for = "linux" },
-	{ run = "open %s", desc = "Play with default app", for = "macos" },
-	{ run = 'start "" %s1', orphan = true, desc = "Play with default app", for = "windows" },
 ]
 reveal = [
 	{ run = "xdg-open %d1", orphan = true, desc = "Open parent directory", for = "linux" },
-	{ run = "open -R %s1", desc = "Reveal in Finder", for = "macos" },
-	{ run = "explorer /select,%s1", orphan = true, desc = "Reveal in Explorer", for = "windows" },
 ]
 
 # Extend the presets to retain media, empty files, VFS, trash, and fallback rules.

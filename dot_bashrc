@@ -1,171 +1,101 @@
-# ~/.bashrc: executed by bash(1) for non-login shells.
-# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
-# for examples
+# ============================================================================
+# Bash Configuration
+# ============================================================================
 
-# If not running interactively, don't do anything
 case $- in
-    *i*) ;;
-      *) return;;
+  *i*) ;;
+  *) return ;;
 esac
 
-# don't put duplicate lines or lines starting with space in the history.
-# See bash(1) for more options
-HISTCONTROL=ignoreboth
+# -- Environment and Paths ---------------------------------------------------
 
-# append to the history file, don't overwrite it
-shopt -s histappend
-
-# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
-
-# check the window size after each command and, if necessary,
-# update the values of LINES and COLUMNS.
-shopt -s checkwinsize
-
-# If set, the pattern "**" used in a pathname expansion context will
-# match all files and zero or more directories and subdirectories.
-#shopt -s globstar
-
-# make less more friendly for non-text input files, see lesspipe(1)
-#[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
-
-# set variable identifying the chroot you work in (used in the prompt below)
-if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
-    debian_chroot=$(cat /etc/debian_chroot)
-fi
-
-# set a fancy prompt (non-color, unless we know we "want" color)
-case "$TERM" in
-    xterm-color|*-256color) color_prompt=yes;;
-esac
-
-# uncomment for a colored prompt, if the terminal has the capability; turned
-# off by default to not distract the user: the focus in a terminal window
-# should be on the output of commands, not on the prompt
-#force_color_prompt=yes
-
-if [ -n "$force_color_prompt" ]; then
-    if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
-	# We have color support; assume it's compliant with Ecma-48
-	# (ISO/IEC-6429). (Lack of such support is extremely rare, and such
-	# a case would tend to support setf rather than setaf.)
-	color_prompt=yes
-    else
-	color_prompt=
-    fi
-fi
-
-if [ "$color_prompt" = yes ]; then
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
-else
-    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
-fi
-unset color_prompt force_color_prompt
-
-# If this is an xterm set the title to user@host:dir
-case "$TERM" in
-xterm*|rxvt*)
-    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
-    ;;
-*)
-    ;;
-esac
-
-# enable color support of ls and also add handy aliases
-if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    alias ls='ls --color=auto'
-    #alias dir='dir --color=auto'
-    #alias vdir='vdir --color=auto'
-
-    #alias grep='grep --color=auto'
-    #alias fgrep='fgrep --color=auto'
-    #alias egrep='egrep --color=auto'
-fi
-
-# colored GCC warnings and errors
-export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
-
-# some more ls aliases
-alias ll='eza -l'
-alias la='eza -A'
-alias l='eza -F'
-
-# Alias definitions.
-# You may want to put all your additions into a separate file like
-# ~/.bash_aliases, instead of adding them here directly.
-# See /usr/share/doc/bash-doc/examples in the bash-doc package.
-
-if [ -f ~/.bash_aliases ]; then
-    . ~/.bash_aliases
-fi
-
-# enable programmable completion features (you don't need to enable
-# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
-# sources /etc/bash.bashrc).
-if ! shopt -oq posix; then
-  if [ -f /usr/share/bash-completion/bash_completion ]; then
-    . /usr/share/bash-completion/bash_completion
-  elif [ -f /etc/bash_completion ]; then
-    . /etc/bash_completion
-  fi
-fi
-
-# >>> path >>>
 _path_prepend_unique() {
   local target=$1 entry normalized=
   local IFS=:
-
   for entry in $PATH; do
     [[ $entry == "$target" ]] && continue
     normalized="${normalized:+${normalized}:}${entry}"
   done
   PATH="${target}${normalized:+:${normalized}}"
 }
-
-_path_prepend_unique "$HOME/.npm-global/bin"
-_path_prepend_unique "$HOME/phacility/arcanist/bin"
 _path_prepend_unique /usr/local/go/bin
 _path_prepend_unique "$HOME/.cargo/bin"
 _path_prepend_unique "$HOME/.local/bin"
 export PATH
 unset -f _path_prepend_unique
-# <<< path <<<
 
-# >>> cargo >>>
-. "$HOME/.cargo/env"
-# <<< cargo <<<
+export EDITOR=nvim
+export VISUAL=nvim
+export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01;32:quote=01'
+export EZA_COLORS='uu=36:uR=31:un=35:gu=37:da=2;34:ur=34:uw=95:ux=36:ue=36:gr=34:gw=35:gx=36:tr=34:tw=35:tx=36:xx=95:'
+export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 
-# >>> uv >>>
-. "$HOME/.local/bin/env"
-eval "$(uv generate-shell-completion bash)"
-eval "$(uvx --generate-shell-completion bash)"
-# <<< uv <<<
+# -- History, Options and Completion -----------------------------------------
 
-# >>> fnm >>>
+HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=20000
+HISTFILESIZE=100000
+shopt -s histappend checkwinsize
+
+if ! shopt -oq posix; then
+  if [[ -r /usr/share/bash-completion/bash_completion ]]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [[ -r /etc/bash_completion ]]; then
+    . /etc/bash_completion
+  fi
+fi
+
+# -- Aliases and Safe rm -----------------------------------------------------
+
+alias grep='grep --color=auto'
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza --icons=auto --group-directories-first'
+  alias ll='ls -lh'
+  alias la='ls -a'
+  alias lla='ls -lah'
+  alias lt='ls --tree --level=2'
+  alias lg='ls -lah --git'
+  alias l='ls --classify=always'
+fi
+
+rm() {
+  if [[ "$*" =~ -[rf].*[[:space:]]/[[:space:]]* ]] || [[ "$*" =~ [[:space:]]/[[:space:]].*-[rf] ]]; then
+    echo "Error: Deletion of root directory is prohibited" >&2
+    return 1
+  fi
+  command rm "$@"
+}
+
+# -- Timestamp-Cached Tool Integrations --------------------------------------
+
+_bash_cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/bash
+[[ -d $_bash_cache_dir ]] || command mkdir -p -- "$_bash_cache_dir"
+
+_bash_source_cached() {
+  local cache=$_bash_cache_dir/$1.bash dep=$2
+  shift 2
+  if [[ ! -s $cache || $dep -nt $cache ]]; then
+    "$@" > "$cache" || return
+  fi
+  . "$cache"
+}
+
+if command -v uv >/dev/null 2>&1; then
+  _bash_source_cached uv "$(command -v uv)" uv generate-shell-completion bash
+fi
+if command -v uvx >/dev/null 2>&1; then
+  _bash_source_cached uvx "$(command -v uvx)" uvx --generate-shell-completion bash
+fi
+if command -v zoxide >/dev/null 2>&1; then
+  _bash_source_cached zoxide "$(command -v zoxide)" zoxide init bash
+fi
+if [[ ${TERM-} != dumb ]] && command -v starship >/dev/null 2>&1; then
+  _bash_source_cached starship "$(command -v starship)" starship init bash --print-full-init
+fi
+unset -f _bash_source_cached
+unset _bash_cache_dir
+
 if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd --corepack-enabled --shell bash)"
 fi
-# <<< fnm <<<
-
-# >>> starship >>>
-eval "$(starship init bash)"
-# <<< starship <<<
-
-# >>> fishshell >>>
-if [[ $(ps --no-header --pid=$PPID --format=comm) != "fish" && -z ${BASH_EXECUTION_STRING} && ${SHLVL} == 1 ]]
-then
-    shopt -q login_shell && LOGIN_OPTION='--login' || LOGIN_OPTION=''
-    exec fish $LOGIN_OPTION
-fi
-# <<< fishshell <<<
-
-# Prevent accidental deletion of root directory
-rm() {
-    if [[ "$*" =~ -[rf].*[[:space:]]/[[:space:]]* ]] || [[ "$*" =~ [[:space:]]/[[:space:]].*-[rf] ]]; then
-        echo "Error: Deletion of root directory is prohibited" >&2
-        return 1
-    fi
-    command rm "$@"
-}

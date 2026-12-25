@@ -7,8 +7,6 @@ unbind C-r
 unbind u
 unbind y
 bind -N "Switch to the last session" BSpace switch-client -l
-set -g @resurrect-save-script-path "/home/morain/.config/tmux/scripts/resurrect-safe-save.sh"
-set -g @resurrect-restore-script-path "/home/morain/.config/tmux/scripts/resurrect-safe-restore.sh"
 bind -N "Save tmux sessions" C-s run-shell "~/.config/tmux/scripts/resurrect-safe-save.sh"
 bind -N "Restore tmux sessions" C-r run-shell "~/.config/tmux/scripts/resurrect-safe-restore.sh"
 
