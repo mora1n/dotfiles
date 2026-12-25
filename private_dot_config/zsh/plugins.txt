@@ -1,0 +1,30 @@
+# Antidote Plugins
+# Run `zsh ~/.config/zsh/bootstrap.zsh` after changing this file.
+
+# Deferred execution engine (must load first, synchronously).
+romkatv/zsh-defer
+
+# Lightweight core modules (0 subprocesses on startup).
+mattmc3/zephyr path:plugins/environment
+mattmc3/zephyr path:plugins/directory
+mattmc3/zephyr path:plugins/history
+mattmc3/zephyr path:plugins/color
+mattmc3/zephyr path:plugins/utility
+zimfw/termtitle
+zimfw/git path:functions kind:autoload
+zimfw/git
+
+# Extra completion definitions (fpath only).
+zsh-users/zsh-completions path:src kind:fpath
+
+# Deferred interactive plugins (strict FIFO order in zsh-defer).
+mattmc3/zephyr path:plugins/completion kind:defer
+zimfw/fzf kind:defer
+Aloxaf/fzf-tab kind:defer
+zsh-users/zsh-history-substring-search kind:defer
+zsh-users/zsh-autosuggestions kind:defer
+jirutka/zsh-shift-select kind:defer
+jeffreytse/zsh-vi-mode kind:defer
+# Dracula styles must load before the syntax highlighter.
+dracula/zsh-syntax-highlighting path:zsh-syntax-highlighting.sh kind:defer
+zsh-users/zsh-syntax-highlighting kind:defer

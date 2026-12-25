@@ -35,21 +35,23 @@ remove obsolete paths listed in `.chezmoiremove`. To apply a single component:
 chezmoi apply ~/.zshrc
 ```
 
-After applying the Zsh configuration, explicitly install its modules:
+After applying the Zsh configuration, explicitly install its plugins:
 
 ```sh
 zsh ~/.config/zsh/bootstrap.zsh
 ```
 
-Run this again after changing the Zim module declarations, then start a new Zsh
-session. It installs missing modules and rebuilds initialization files without
-updating existing modules. Normal shell startup does not install plugins.
+Run this again after changing `~/.config/zsh/plugins.txt`, then start a new Zsh
+session. It installs missing plugins, rebuilds the static bundle, and compiles
+bytecode without updating existing plugins. Normal shell startup does not
+install plugins.
 
-Update the Zim framework and its declared modules with Zim's native commands:
+Update Antidote and its declared plugins with Antidote's native command, then
+rebuild the static bundle:
 
 ```sh
-zimfw upgrade
-zimfw update
+antidote update
+zsh ~/.config/zsh/bootstrap.zsh
 ```
 
 ## Daily workflow
@@ -79,8 +81,9 @@ commits are separate steps.
 - SSH configuration and credentials remain machine-local.
 - Neovim configuration lives in the separate
   [`mora1n/nvim`](https://github.com/mora1n/nvim) repository.
-- Zim manages downloaded modules and generated initialization files. Use
-  `zimfw upgrade` and `zimfw update` for native Zim maintenance.
+- Antidote manages downloaded plugins and generated static bundles under
+  `~/.cache/zsh/antidote`. Use `antidote update` and
+  `zsh ~/.config/zsh/bootstrap.zsh` for native Antidote maintenance.
 - TPM manages tmux plugin sources; use `prefix + U` to update them. Chezmoi tracks
   their declarations and bootstrap script.
 - Herdr manages GitHub plugins; use `herdr plugin update --yes`. The configured

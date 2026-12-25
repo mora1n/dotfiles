@@ -16,9 +16,9 @@ README.md
 # Fish maintains universal variables as local runtime state.
 .config/fish/fish_variables
 
-# Zim installs plugins and generates its own initialization and bytecode.
-.config/zsh/.zim
-.config/zsh/.zim/**
+# Antidote is cloned locally by ~/.config/zsh/bootstrap.zsh.
+.config/zsh/.antidote
+.config/zsh/.antidote/**
 
 # Zsh completion dumps and caches are local runtime state.
 .cache/zsh

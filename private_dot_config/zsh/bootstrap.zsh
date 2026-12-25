@@ -1,37 +1,48 @@
 #!/usr/bin/env zsh
-# Install missing Zim modules and rebuild their local initialization files.
+# Install Antidote, bundle plugins into a static script, and compile bytecode.
 
-_bootstrap_zim() {
+_bootstrap_antidote() {
   emulate -L zsh
-  local ZIM_HOME=${ZIM_HOME:-$HOME/.config/zsh/.zim}
-  local ZIM_CONFIG_FILE=${ZIM_CONFIG_FILE:-$HOME/.config/zsh/.zimrc}
-  local download_file
+  setopt local_options extended_glob
 
-  if [[ ! -r $ZIM_CONFIG_FILE ]]; then
-    print -u2 "Missing Zim configuration: $ZIM_CONFIG_FILE"
+  local antidote_dir=${ANTIDOTE_DIR:-$HOME/.config/zsh/.antidote}
+  local plugins_txt=$HOME/.config/zsh/plugins.txt
+  local cache_dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+  local static_file=$cache_dir/antidote_plugins.zsh
+  local tmp_file plugin_file
+
+  if [[ ! -r $plugins_txt ]]; then
+    print -u2 "Missing Antidote plugins file: $plugins_txt"
     return 1
   fi
-  command mkdir -p -- "$ZIM_HOME" "${XDG_CACHE_HOME:-$HOME/.cache}/zsh" || return
+  command mkdir -p -- "${antidote_dir:h}" "$cache_dir/completions" || return
 
-  if [[ ! -s $ZIM_HOME/zimfw.zsh ]]; then
-    download_file=$(mktemp "$ZIM_HOME/zimfw.XXXXXX") || return
-    {
-      command curl -fsSL \
-        'https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh' \
-        -o "$download_file" || return
-      command mv -- "$download_file" "$ZIM_HOME/zimfw.zsh" || return
-    } always {
-      if [[ -e $download_file ]]; then
-        command rm -f -- "$download_file" || return
-      fi
-    }
+  if [[ ! -r $antidote_dir/antidote.zsh ]]; then
+    command git clone --depth=1 \
+      'https://github.com/mattmc3/antidote.git' "$antidote_dir" || return
   fi
 
-  zstyle ':zim' disable-version-check yes
-  source "$ZIM_HOME/zimfw.zsh" install || return
-  [[ -s $ZIM_HOME/init.zsh ]] && zcompile -UR "$ZIM_HOME/init.zsh"
-  command rm -f -- "$ZIM_HOME/init.zsh.old" "$ZIM_HOME/login_init.zsh.old" || return
-  print 'Zim is ready. Start a new Zsh session to load the configuration.'
+  export ANTIDOTE_HOME=$cache_dir/antidote
+  zstyle ':antidote:bundle' use-friendly-names 'yes'
+  zstyle ':antidote:bundle:*' zcompile 'yes'
+  zstyle ':antidote:static' zcompile 'yes'
+
+  source "$antidote_dir/antidote.zsh" || return
+
+  tmp_file=$(mktemp "$cache_dir/.antidote_plugins.XXXXXX") || return
+  {
+    antidote bundle < "$plugins_txt" >| "$tmp_file" || return
+    command mv -f -- "$tmp_file" "$static_file" || return
+  } always {
+    [[ -e $tmp_file ]] && command rm -f -- "$tmp_file"
+  }
+
+  zcompile -UR -- "$static_file" || return
+  for plugin_file in "$ANTIDOTE_HOME"/*/(^*test*/)#*.zsh(|-theme)(N-.); do
+    [[ $plugin_file.zwc -nt $plugin_file ]] || zcompile -UR -- "$plugin_file"
+  done
+
+  print 'Antidote is ready. Start a new Zsh session to load the configuration.'
 }
 
-_bootstrap_zim "$@"
+_bootstrap_antidote "$@"

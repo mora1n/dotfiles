@@ -2,3 +2,5 @@
 .config/tmux-sessionizer
 .config/yazi/plugins/relative-motions.yazi
 .config/herdr-automatic-rename/config.sh
+.config/zsh/.zimrc
+.config/zsh/.zim
