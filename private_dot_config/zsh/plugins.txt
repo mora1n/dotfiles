@@ -1,17 +1,15 @@
-# Antidote Plugins
+# Antidote Plugins (0 zimfw plugins; all interactive plugins deferred)
 # Run `zsh ~/.config/zsh/bootstrap.zsh` after changing this file.
-
-# Deferred execution engine (only synchronous plugin, < 0.3 ms).
-romkatv/zsh-defer
 
 # Extra completion definitions (fpath only, 0 startup cost).
 zsh-users/zsh-completions path:src kind:fpath
 
 # Deferred interactive plugins (strict FIFO order in zsh-defer).
-zimfw/termtitle kind:defer
+$HOME/.config/zsh/lib/plugins.zsh kind:defer
+trystan2k/zsh-tab-title kind:defer
 mattmc3/zephyr path:plugins/color kind:defer
 mattmc3/zephyr path:plugins/completion kind:defer
-zimfw/fzf path:init.zsh kind:defer
+$HOME/.config/zsh/lib/fzf.zsh kind:defer
 Aloxaf/fzf-tab kind:defer
 zsh-users/zsh-history-substring-search kind:defer
 zsh-users/zsh-autosuggestions kind:defer

@@ -26,6 +26,7 @@ fpath=("$HOME/.config/zsh/functions" "$ZSH_CACHE_DIR/completions" $fpath)
 HISTFILE=$HOME/.zhistory
 HISTSIZE=20000
 SAVEHIST=100000
+KEYTIMEOUT=1
 
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT
 setopt EXTENDED_GLOB INTERACTIVE_COMMENTS NO_CLOBBER NO_BEEP
@@ -36,7 +37,7 @@ setopt HIST_IGNORE_SPACE HIST_REDUCE_BLANKS HIST_VERIFY NO_HIST_BEEP
 setopt ALWAYS_TO_END AUTO_LIST AUTO_MENU AUTO_PARAM_SLASH COMPLETE_IN_WORD
 setopt NO_FLOW_CONTROL NO_LIST_BEEP NO_MENU_COMPLETE
 
-# -- Timestamp Cache Helper (0 Startup Subprocesses) -------------------------
+# -- Timestamp Cache, Colors and Prompt (0 Startup Subprocesses) -------------
 
 _zsh_source_cached() {
   local cache=$ZSH_CACHE_DIR/$1.zsh dep=$2; shift 2
@@ -52,49 +53,30 @@ if (( ${+commands[dircolors]} )) && [[ -r $HOME/.config/zsh/.dir_colors ]]; then
     dircolors -b "$HOME/.config/zsh/.dir_colors"
 fi
 
-if (( ${+commands[uv]} )) && [[ ! -s $ZSH_CACHE_DIR/completions/_uv || ${commands[uv]} -nt $ZSH_CACHE_DIR/completions/_uv ]]; then
-  command mkdir -p -- "$ZSH_CACHE_DIR/completions"
-  uv generate-shell-completion zsh >! "$ZSH_CACHE_DIR/completions/_uv"
+if [[ ${TERM-} != dumb && ${+commands[starship]} ]]; then
+  _zsh_gen_starship() {
+    local init p2
+    init=$(starship init zsh) && p2=$(starship prompt --continuation) || return
+    print -r -- "${init/PROMPT2=\"\$(*)\"/PROMPT2=${(q+)p2}}"
+  }
+  local _starship_dep=${commands[starship]}
+  [[ -r $STARSHIP_CONFIG && $STARSHIP_CONFIG -nt $_starship_dep ]] && _starship_dep=$STARSHIP_CONFIG
+  _zsh_source_cached starship "$_starship_dep" _zsh_gen_starship
+  unfunction _zsh_gen_starship
+  unset _starship_dep
 fi
-if (( ${+commands[uvx]} )) && [[ ! -s $ZSH_CACHE_DIR/completions/_uvx || ${commands[uvx]} -nt $ZSH_CACHE_DIR/completions/_uvx ]]; then
-  command mkdir -p -- "$ZSH_CACHE_DIR/completions"
-  uvx --generate-shell-completion zsh >! "$ZSH_CACHE_DIR/completions/_uvx"
-fi
 
-# -- Plugins, Completion and fzf-tab -----------------------------------------
+# -- Aliases, Functions and Antidote Bundle ----------------------------------
 
-zstyle ':zephyr:plugin:color:alias' skip 'yes'
-zstyle ':zephyr:plugin:completion' use-cache 'yes'
-zstyle ':zephyr:plugin:completion' immediate 'yes'
-
-ZVM_INIT_MODE=sourcing
-KEYTIMEOUT=1
-ZVM_CURSOR_STYLE_ENABLED=true
-ZVM_INSERT_MODE_CURSOR=$'\e[5 q'
-ZVM_NORMAL_MODE_CURSOR=$'\e[1 q'
-ZVM_READKEY_ENGINE=zle
-
-ZSH_AUTOSUGGEST_MANUAL_REBIND=1
-ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
-ZSH_AUTOSUGGEST_USE_ASYNC=1
-ZSH_AUTOSUGGEST_STRATEGY=(match_prev_cmd history)
-HISTORY_SUBSTRING_SEARCH_PREFIXED=1
-
-zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
-zstyle ':completion:*' menu no
-zstyle ':completion:*:git-checkout:*' sort false
-zstyle ':completion:*:descriptions' format '[%d]'
-
-typeset -g _dracula_fzf_colors='fg:#f8f8f2,bg:#282a36,hl:#bd93f9,fg+:#f8f8f2,bg+:#44475a,hl:#bd93f9,info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6,marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
-zstyle ':fzf-tab:*' switch-group '<' '>'
-zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
-zstyle ':fzf-tab:*' popup-min-size 50 12
-zstyle ':fzf-tab:*' fzf-flags --color="$_dracula_fzf_colors" ${TMUX:+--no-border}
-(( ${+commands[eza]} )) &&
-  zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'eza -1 --icons=auto --color=always $realpath'
-
-# -- Antidote Static Bundle, Aliases and Prompt ------------------------------
+alias grep='grep --color=auto'
+alias ls='eza --icons=auto --group-directories-first'
+alias ll='ls -lh'
+alias la='ls -a'
+alias lla='ls -lah'
+alias lt='ls --tree --level=2'
+alias lg='ls -lah --git'
+alias l='ls --classify=always'
+autoload -Uz rm y
 
 typeset -g _antidote_txt=$HOME/.config/zsh/plugins.txt
 typeset -g _antidote_zsh=$ZSH_CACHE_DIR/antidote_plugins.zsh
@@ -113,29 +95,6 @@ if [[ $_antidote_txt -nt $_antidote_zsh && -r $HOME/.config/zsh/.antidote/antido
 fi
 source "$_antidote_zsh" || return
 unset _antidote_txt _antidote_zsh
-
-alias grep='grep --color=auto'
-alias ls='eza --icons=auto --group-directories-first'
-alias ll='ls -lh'
-alias la='ls -a'
-alias lla='ls -lah'
-alias lt='ls --tree --level=2'
-alias lg='ls -lah --git'
-alias l='ls --classify=always'
-autoload -Uz rm y
-
-if [[ ${TERM-} != dumb && ${+commands[starship]} ]]; then
-  _zsh_gen_starship() {
-    local init p2
-    init=$(starship init zsh) && p2=$(starship prompt --continuation) || return
-    print -r -- "${init/PROMPT2=\"\$(*)\"/PROMPT2=${(q+)p2}}"
-  }
-  local _starship_dep=${commands[starship]}
-  [[ -r $STARSHIP_CONFIG && $STARSHIP_CONFIG -nt $_starship_dep ]] && _starship_dep=$STARSHIP_CONFIG
-  _zsh_source_cached starship "$_starship_dep" _zsh_gen_starship
-  unfunction _zsh_gen_starship
-  unset _starship_dep
-fi
 
 if [[ -o zle && -t 0 ]]; then
   zsh-defer -mp source "$HOME/.config/zsh/lib/tools.zsh"

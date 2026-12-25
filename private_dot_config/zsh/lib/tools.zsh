@@ -1,21 +1,4 @@
-# Deferred CLI tool integrations and on-demand helpers.
-
-_zsh_init_fzf_opts() {
-  if (( ${+commands[fzf]} && ${+widgets[fzf-file-widget]} )); then
-    export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border --bind=ctrl-k:kill-line --color=$_dracula_fzf_colors"
-    if (( ${+commands[fd]} )); then
-      export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
-      export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
-      export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-    fi
-    if (( ${+commands[eza]} )); then
-      # Zim's -1F preview lets eza consume the directory as --classify's value.
-      export FZF_CTRL_T_OPTS=${FZF_CTRL_T_OPTS// -1F / -1 --classify=always -- }
-      export FZF_ALT_C_OPTS=${FZF_ALT_C_OPTS// -1F / -1 --classify=always -- }
-    fi
-  fi
-  unset _dracula_fzf_colors
-}
+# Deferred runtime integrations (zoxide, fnm, tmux env) and lazy helpers.
 
 _zsh_init_zoxide() {
   (( ${+commands[zoxide]} )) && _zsh_source_cached zoxide "${commands[zoxide]}" zoxide init zsh
@@ -42,14 +25,7 @@ antidote() {
   antidote "$@"
 }
 
-if [[ -o zle && -t 0 ]]; then
-  _zsh_init_fzf_opts
-  _zsh_init_zoxide
-  _zsh_init_fnm
-  [[ -n ${TMUX-} && -n ${TMUX_PANE-} ]] && tmux-sync-env
-else
-  _zsh_init_zoxide
-  _zsh_init_fnm
-  [[ -n ${TMUX-} && -n ${TMUX_PANE-} ]] && tmux-sync-env
-  unset _dracula_fzf_colors
-fi
+_zsh_init_zoxide
+_zsh_init_fnm
+[[ -n ${TMUX-} && -n ${TMUX_PANE-} ]] && tmux-sync-env
+true
