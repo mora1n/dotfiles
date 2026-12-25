@@ -10,7 +10,8 @@ unbind M-T
 set -g prefix M-j
 set -g prefix2 C-b
 unbind -T prefix M-M
-bind M-J send-prefix
+unbind -T prefix M-J
+bind M-j send-prefix
 bind C-b send-prefix -2
 
 # Session management
