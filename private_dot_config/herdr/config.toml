@@ -1,6 +1,6 @@
 onboarding = false
 [keys]
-prefix = "alt+h"
+prefix = "alt+j"
 navigate_workspace_up = "shift+k"
 navigate_workspace_down = "shift+j"
 help = "prefix+?"

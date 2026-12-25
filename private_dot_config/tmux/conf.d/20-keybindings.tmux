@@ -3,15 +3,15 @@
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 # Prefix keys
-unbind C-b
+unbind C-\\
 unbind M-z
 unbind M-Z
 unbind M-T
 set -g prefix M-j
-set -g prefix2 C-\\
+set -g prefix2 C-b
 unbind -T prefix M-M
 bind M-J send-prefix
-bind C-\\ send-prefix -2
+bind C-b send-prefix -2
 
 # Session management
 bind -N "Choose session with native tree and layout" a choose-tree -Zs
