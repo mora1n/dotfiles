@@ -29,6 +29,7 @@ _bootstrap_zim() {
 
   zstyle ':zim' disable-version-check yes
   source "$ZIM_HOME/zimfw.zsh" install || return
+  [[ -s $ZIM_HOME/init.zsh ]] && zcompile -UR "$ZIM_HOME/init.zsh"
   command rm -f -- "$ZIM_HOME/init.zsh.old" "$ZIM_HOME/login_init.zsh.old" || return
   print 'Zim is ready. Start a new Zsh session to load the configuration.'
 }
