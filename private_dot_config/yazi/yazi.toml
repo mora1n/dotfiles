@@ -11,7 +11,7 @@ prepend_fetchers = [
 prepend_previewers = [
 	{ mime = "application/{zip,tar,gzip,bzip*,7z*,rar,xz,zstd,lzma,java-archive}", run = "ouch" },
 	{ url = "*.{zip,tar,gz,tgz,bz2,tbz,tbz2,xz,txz,zst,tzst,7z,rar,jar}", run = "ouch" },
-	{ url = "*.{md,markdown}", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
+	{ url = "*.{md,markdown}", run = 'piper -- CLICOLOR_FORCE=1 glow --images=false -w=$w -s=dark "$1"' },
 	{ url = "*/", run = 'piper -- eza -TL=3 --color=always --icons=always --group-directories-first --no-quotes "$1"' },
 ]
 
@@ -25,7 +25,7 @@ vscode = [
 	{ run = "code -- %s", orphan = true, desc = "Open with VS Code", for = "unix" },
 ]
 glow = [
-	{ run = "glow -p %s1", block = true, desc = "Read with Glow", for = "unix" },
+	{ run = "glow -t %s1", block = true, desc = "Read with Glow", for = "unix" },
 ]
 extract_ouch = [
 	{ run = "ouch d -- %s", block = true, desc = "Extract with ouch", for = "unix" },
@@ -63,7 +63,7 @@ prepend_rules = [
 	{ mime = "application/pdf", use = [ "pdf_viewer", "open", "reveal" ] },
 	{ url = "*.{doc,docx,odt,rtf,xls,xlsx,ods,ppt,pptx,odp,epub}", use = [ "open", "reveal" ] },
 	{ url = "*.{html,htm,xhtml}", use = [ "edit", "vscode", "open", "reveal" ] },
-	{ url = "*.{md,markdown}", use = [ "edit", "glow", "vscode", "open", "reveal" ] },
+	{ url = "*.{md,markdown}", use = [ "glow", "edit", "vscode", "open", "reveal" ] },
 
 	# Source/config extensions also work when file(1) reports generic binary MIME.
 	{ url = "*.{txt,rst,conf,config,ini,log,yml,yaml,toml,json,jsonc,jsonl,ndjson,xml,csv,tsv}", use = [ "edit", "vscode", "open", "reveal" ] },

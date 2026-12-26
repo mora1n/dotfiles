@@ -13,7 +13,7 @@ the system default directly, including all selected files on Linux.
 | Images | qView | System default, parent directory |
 | SVG | qView | Neovim, VS Code, system default, parent directory |
 | PDF | Evince | System default, parent directory |
-| Markdown | Neovim (Glow preview) | Glow (`glow -p`), VS Code, system default, parent directory |
+| Markdown | Glow (`glow -t`, Glow preview) | Neovim, VS Code, system default, parent directory |
 | Text, source, configuration | Neovim | VS Code, system default, parent directory |
 | HTML | Neovim | VS Code, system default browser (Chrome on this host), parent directory |
 | Audio / video | mpv | System default, parent directory |
