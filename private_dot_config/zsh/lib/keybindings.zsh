@@ -5,7 +5,7 @@ _configure_vi_keybindings() {
   local key widget
 
   if (( ${+widgets[fzf-file-widget]} )); then
-    for key widget in '^T' fzf-file-widget '\ec' fzf-cd-widget '^R' fzf-history-widget; do
+    for key widget in '\ef' fzf-file-widget '\ed' fzf-cd-widget '^R' fzf-history-widget; do
       zvm_bindkey viins "$key" "$widget"
       zvm_bindkey vicmd "$key" "$widget"
     done
@@ -39,6 +39,8 @@ _configure_vi_keybindings() {
   do
     [[ -n $key ]] && zvm_bindkey viins "$key" "$widget"
   done
+
+  (( $+functions[_zsh_autosuggest_bind_widgets] )) && _zsh_autosuggest_bind_widgets
 }
 
 zvm_after_init_commands+=(_configure_vi_keybindings)
