@@ -10,14 +10,16 @@ the system default directly, including all selected files on Linux.
 
 | File type | Default action | Alternatives in `O` |
 | --- | --- | --- |
-| Images, including SVG | qView | System default, parent directory |
-| PDF | System default (Evince on this host) | Parent directory |
-| Text, source, configuration, Markdown | Neovim | System default for custom extension rules, parent directory |
-| HTML | Neovim | System default browser (Chrome on this host), parent directory |
-| Audio / video | System default (GNOME Videos on this host) | Parent directory |
+| Images | qView | System default, parent directory |
+| SVG | qView | Neovim, VS Code, system default, parent directory |
+| PDF | Evince | System default, parent directory |
+| Markdown | Neovim (Glow preview) | Glow (`glow -p`), VS Code, system default, parent directory |
+| Text, source, configuration | Neovim | VS Code, system default, parent directory |
+| HTML | Neovim | VS Code, system default browser (Chrome on this host), parent directory |
+| Audio / video | mpv | System default, parent directory |
 | Office / OpenDocument / RTF | System default (LibreOffice on this host) | Parent directory |
 | EPUB | System default | Parent directory |
-| ZIP / TAR / GZip / BZip2 / XZ / Zstd / 7z / RAR / JAR | ouch extraction | Built-in extraction, system default, parent directory |
+| ZIP / TAR / GZip / BZip2 / XZ / Zstd / 7z / RAR / JAR | ouch extraction (interactive) | Built-in extraction, system default, parent directory |
 | Other archives supported by Yazi | Built-in extraction | Parent directory |
 | Unknown files | System default | Parent directory |
 

@@ -1,6 +1,6 @@
 #:schema https://yazi-rs.github.io/schemas/yazi.json
 
-# Preview archives with ouch and directories with eza.
+# Preview archives with ouch, Markdown with glow, and directories with eza.
 # Yazi normalizes MIME subtypes by removing x- and vnd. prefixes.
 [plugin]
 prepend_fetchers = [
@@ -11,6 +11,7 @@ prepend_fetchers = [
 prepend_previewers = [
 	{ mime = "application/{zip,tar,gzip,bzip*,7z*,rar,xz,zstd,lzma,java-archive}", run = "ouch" },
 	{ url = "*.{zip,tar,gz,tgz,bz2,tbz,tbz2,xz,txz,zst,tzst,7z,rar,jar}", run = "ouch" },
+	{ url = "*.{md,markdown}", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
 	{ url = "*/", run = 'piper -- eza -TL=3 --color=always --icons=always --group-directories-first --no-quotes "$1"' },
 ]
 
@@ -20,8 +21,14 @@ prepend_previewers = [
 edit = [
 	{ run = "nvim -- %s", block = true, desc = "Edit with Neovim", for = "unix" },
 ]
+vscode = [
+	{ run = "code -- %s", orphan = true, desc = "Open with VS Code", for = "unix" },
+]
+glow = [
+	{ run = "glow -p %s1", block = true, desc = "Read with Glow", for = "unix" },
+]
 extract_ouch = [
-	{ run = "ouch d -y -- %s", desc = "Extract with ouch" },
+	{ run = "ouch d -- %s", block = true, desc = "Extract with ouch", for = "unix" },
 ]
 open = [
 	{ run = "xdg-open %s1", orphan = true, desc = "Open with default app", for = "linux" },
@@ -29,7 +36,11 @@ open = [
 image_viewer = [
 	{ run = "qview %s", orphan = true, desc = "Open with qView", for = "unix" },
 ]
+pdf_viewer = [
+	{ run = "evince %s", orphan = true, desc = "Open with Evince", for = "unix" },
+]
 play = [
+	{ run = "mpv -- %s", orphan = true, desc = "Play with mpv", for = "unix" },
 	{ run = "xdg-open %s1", orphan = true, desc = "Play with default app", for = "linux" },
 ]
 reveal = [
@@ -45,19 +56,21 @@ prepend_rules = [
 	{ mime = "trash/**", use = [ "open", "trash" ] },
 
 	# Images and documents precede text/XML/ZIP detection (SVG, HTML, DOCX).
-	{ url = "*.{jpg,jpeg,png,gif,bmp,webp,svg,ico,tif,tiff,avif,heic,heif,jxl}", use = [ "image_viewer", "open", "reveal" ] },
+	{ url = "*.svg", use = [ "image_viewer", "edit", "vscode", "open", "reveal" ] },
+	{ url = "*.{jpg,jpeg,png,gif,bmp,webp,ico,tif,tiff,avif,heic,heif,jxl}", use = [ "image_viewer", "open", "reveal" ] },
 	{ mime = "image/*", use = [ "image_viewer", "open", "reveal" ] },
-	{ url = "*.pdf", use = [ "open", "reveal" ] },
-	{ mime = "application/pdf", use = [ "open", "reveal" ] },
+	{ url = "*.pdf", use = [ "pdf_viewer", "open", "reveal" ] },
+	{ mime = "application/pdf", use = [ "pdf_viewer", "open", "reveal" ] },
 	{ url = "*.{doc,docx,odt,rtf,xls,xlsx,ods,ppt,pptx,odp,epub}", use = [ "open", "reveal" ] },
-	{ url = "*.{html,htm,xhtml}", use = [ "edit", "open", "reveal" ] },
+	{ url = "*.{html,htm,xhtml}", use = [ "edit", "vscode", "open", "reveal" ] },
+	{ url = "*.{md,markdown}", use = [ "edit", "glow", "vscode", "open", "reveal" ] },
 
 	# Source/config extensions also work when file(1) reports generic binary MIME.
-	{ url = "*.{txt,md,markdown,rst,conf,config,ini,log,yml,yaml,toml,json,jsonc,jsonl,ndjson,xml,csv,tsv}", use = [ "edit", "open", "reveal" ] },
-	{ url = "*.{sh,bash,zsh,fish,py,pyi,js,mjs,cjs,ts,jsx,tsx,rs,go,c,cc,cpp,cxx,h,hh,hpp,hxx,java,kt,css,scss,vue,svelte,lua,vim,sql}", use = [ "edit", "open", "reveal" ] },
-	{ url = "*.{env,properties,gradle,cmake,gitconfig,editorconfig}", use = [ "edit", "open", "reveal" ] },
-	{ url = "**/{Makefile,GNUmakefile,Dockerfile,Containerfile,CMakeLists.txt,README,LICENSE,.gitignore,.gitattributes,.gitmodules,.editorconfig,.env*}", use = [ "edit", "open", "reveal" ] },
-	{ mime = "application/{yaml,toml,xml,sql,graphql,typescript,shellscript,sh}", use = [ "edit", "open", "reveal" ] },
+	{ url = "*.{txt,rst,conf,config,ini,log,yml,yaml,toml,json,jsonc,jsonl,ndjson,xml,csv,tsv}", use = [ "edit", "vscode", "open", "reveal" ] },
+	{ url = "*.{sh,bash,zsh,fish,py,pyi,js,mjs,cjs,ts,jsx,tsx,rs,go,c,cc,cpp,cxx,h,hh,hpp,hxx,java,kt,css,scss,vue,svelte,lua,vim,sql}", use = [ "edit", "vscode", "open", "reveal" ] },
+	{ url = "*.{env,properties,gradle,cmake,gitconfig,editorconfig}", use = [ "edit", "vscode", "open", "reveal" ] },
+	{ url = "**/{Makefile,GNUmakefile,Dockerfile,Containerfile,CMakeLists.txt,README,LICENSE,.gitignore,.gitattributes,.gitmodules,.editorconfig,.env*}", use = [ "edit", "vscode", "open", "reveal" ] },
+	{ mime = "application/{yaml,toml,xml,sql,graphql,typescript,shellscript,sh}", use = [ "edit", "vscode", "open", "reveal" ] },
 
 	# MIME names here are the normalized names used by current Yazi.
 	{ mime = "application/{zip,tar,gzip,bzip*,7z*,rar,xz,zstd,lzma,java-archive}", use = [ "extract_ouch", "extract", "open", "reveal" ] },
