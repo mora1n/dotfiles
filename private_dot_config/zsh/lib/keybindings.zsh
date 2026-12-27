@@ -5,6 +5,8 @@ _configure_vi_keybindings() {
   local key widget
 
   if (( ${+widgets[fzf-file-widget]} )); then
+    bindkey -M viins -r '^T' '\ec' 2>/dev/null || true
+    bindkey -M vicmd -r '^T' '\ec' 2>/dev/null || true
     for key widget in '\ef' fzf-file-widget '\ed' fzf-cd-widget '^R' fzf-history-widget; do
       zvm_bindkey viins "$key" "$widget"
       zvm_bindkey vicmd "$key" "$widget"

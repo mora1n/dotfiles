@@ -7,7 +7,7 @@ _zsh_init_zoxide() {
 _zsh_init_fnm() {
   (( ${+commands[fnm]} )) || return 0
   local fnm_init
-  fnm_init=$(fnm env --use-on-cd --corepack-enabled --shell zsh) || return
+  fnm_init=$(fnm env --corepack-enabled --shell zsh) || return
   eval "$fnm_init"
 }
 
@@ -27,5 +27,4 @@ antidote() {
 
 _zsh_init_zoxide
 _zsh_init_fnm
-[[ -n ${TMUX-} && -n ${TMUX_PANE-} ]] && tmux-sync-env
 true

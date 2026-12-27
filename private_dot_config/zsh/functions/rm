@@ -23,7 +23,7 @@ rm() {
   done
 
   for target in "${targets[@]}"; do
-    normalized=$(realpath -m -- "$target") || {
+    normalized=$(realpath -s -m -- "$target") || {
       print -u2 "rm: cannot resolve path: $target"
       return 1
     }

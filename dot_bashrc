@@ -26,6 +26,9 @@ unset -f _path_prepend_unique
 
 export EDITOR=nvim
 export VISUAL=nvim
+export PAGER=less
+export LESS='-g -i -M -R -S -w -z-4'
+export VCPKG_ROOT="$HOME/vcpkg"
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01;32:quote=01'
 export EZA_COLORS='uu=36:uR=31:un=35:gu=37:da=2;34:ur=34:uw=95:ux=36:ue=36:gr=34:gw=35:gx=36:tr=34:tw=35:tx=36:xx=95:'
 export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
@@ -36,7 +39,14 @@ export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 HISTCONTROL=ignoreboth:erasedups
 HISTSIZE=20000
 HISTFILESIZE=100000
-shopt -s histappend checkwinsize
+shopt -s histappend checkwinsize autocd cdspell globstar
+
+if [[ -t 0 ]]; then
+  bind '"\e[A": history-search-backward'
+  bind '"\e[B": history-search-forward'
+  bind '"\eOA": history-search-backward'
+  bind '"\eOB": history-search-forward'
+fi
 
 if ! shopt -oq posix; then
   if [[ -r /usr/share/bash-completion/bash_completion ]]; then
@@ -46,7 +56,7 @@ if ! shopt -oq posix; then
   fi
 fi
 
-# -- Aliases and Safe rm -----------------------------------------------------
+# -- Aliases, Safe rm, and Yazi Wrapper --------------------------------------
 
 alias grep='grep --color=auto'
 if command -v eza >/dev/null 2>&1; then
@@ -60,11 +70,59 @@ if command -v eza >/dev/null 2>&1; then
 fi
 
 rm() {
-  if [[ "$*" =~ -[rf].*[[:space:]]/[[:space:]]* ]] || [[ "$*" =~ [[:space:]]/[[:space:]].*-[rf] ]]; then
-    echo "Error: Deletion of root directory is prohibited" >&2
+  local arg target normalized
+  local -a targets=()
+  local end_options=0
+
+  command -v realpath >/dev/null 2>&1 || {
+    printf '%s\n' 'rm: realpath is required by the deletion guard' >&2
     return 1
-  fi
+  }
+
+  for arg in "$@"; do
+    if (( ! end_options )); then
+      if [[ $arg == -- ]]; then
+        end_options=1
+        continue
+      elif [[ $arg == -* && $arg != - ]]; then
+        continue
+      fi
+      end_options=1
+    fi
+    targets+=("$arg")
+  done
+
+  for target in "${targets[@]}"; do
+    normalized=$(realpath -s -m -- "$target") || {
+      printf 'rm: cannot resolve path: %s\n' "$target" >&2
+      return 1
+    }
+    if [[ $normalized != /home/morain/* && \
+          $normalized != /tmp && $normalized != /tmp/* ]]; then
+      printf 'rm: deletion outside allowed paths is blocked: %s\n' "$target" >&2
+      return 1
+    fi
+  done
+
   command rm "$@"
+}
+
+y() {
+  local cwd_file cwd yazi_exit
+  cwd_file=$(mktemp -t 'yazi-cwd.XXXXXX') || return
+  env -u NO_COLOR yazi "$@" --cwd-file="$cwd_file"
+  yazi_exit=$?
+  if (( yazi_exit == 0 )) && [[ -s $cwd_file ]]; then
+    IFS= read -r -d '' cwd < "$cwd_file"
+    if [[ -n $cwd && $cwd != "$PWD" ]]; then
+      builtin cd -- "$cwd" || {
+        command rm -f -- "$cwd_file"
+        return 1
+      }
+    fi
+  fi
+  command rm -f -- "$cwd_file"
+  return "$yazi_exit"
 }
 
 # -- Timestamp-Cached Tool Integrations --------------------------------------
@@ -90,6 +148,32 @@ fi
 if command -v zoxide >/dev/null 2>&1; then
   _bash_source_cached zoxide "$(command -v zoxide)" zoxide init bash
 fi
+if command -v fzf >/dev/null 2>&1; then
+  _bash_source_cached fzf "$(command -v fzf)" fzf --bash
+  export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border --bind=ctrl-k:kill-line --color=fg:#f8f8f2,bg:#282a36,hl:#bd93f9,fg+:#f8f8f2,bg+:#44475a,hl:#bd93f9,info:#ffb86c,prompt:#50fa7b,pointer:#ff79c6,marker:#ff79c6,spinner:#ffb86c,header:#6272a4'
+  export FZF_CTRL_R_OPTS='--tmux 80%,60%'
+  export FZF_COMPLETION_OPTS='--tmux 80%,60%'
+  if command -v fd >/dev/null 2>&1; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+    _fzf_compgen_path() { command fd --hidden --follow --exclude .git . "$1"; }
+    _fzf_compgen_dir()  { command fd --type d --hidden --follow --exclude .git . "$1"; }
+  fi
+  if command -v eza >/dev/null 2>&1; then
+    export FZF_ALT_C_OPTS="--tmux 80%,60% --bind ctrl-/:toggle-preview --preview 'eza --tree --level=2 --icons=auto --color=always -- {}'"
+    export FZF_CTRL_T_OPTS="--tmux 80%,60% --bind ctrl-/:toggle-preview --preview 'if [[ -d {} ]]; then eza -1 --icons=auto --color=always -- {}; else head -n 200 -- {}; fi'"
+  else
+    export FZF_ALT_C_OPTS='--tmux 80%,60%'
+    export FZF_CTRL_T_OPTS='--tmux 80%,60%'
+  fi
+  if [[ -t 0 ]]; then
+    bind -r '\C-t'
+    bind -r '\ec'
+    bind -m emacs-standard -x '"\ef": fzf-file-widget'
+    bind -m emacs-standard '"\ed": " \C-b\C-k \C-u`__fzf_cd__`\e\C-e\C-\e(\C-m\C-y\C-h\e \C-y\ey\C-x\C-x\C-d\C-y\ey\C-_"'
+  fi
+fi
 if [[ ${TERM-} != dumb ]] && command -v starship >/dev/null 2>&1; then
   _bash_source_cached starship "$(command -v starship)" starship init bash --print-full-init
 fi
@@ -97,5 +181,5 @@ unset -f _bash_source_cached
 unset _bash_cache_dir
 
 if command -v fnm >/dev/null 2>&1; then
-  eval "$(fnm env --use-on-cd --corepack-enabled --shell bash)"
+  eval "$(fnm env --corepack-enabled --shell bash)"
 fi
