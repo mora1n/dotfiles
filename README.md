@@ -28,8 +28,11 @@ chezmoi diff
 chezmoi apply --interactive
 ```
 
-A full apply can download declared external files, run bootstrap scripts, and
-remove obsolete paths listed in `.chezmoiremove`. To apply a single component:
+A full apply can download declared external files, run bootstrap scripts,
+remove obsolete paths listed in `.chezmoiremove`, and print post-apply hints
+(`run_after_99-post-apply-hints.sh`) whenever externally managed components
+(Antidote/Zsh, `ya pkg`/Yazi, TPM/tmux, or `mora1n/nvim`) still need local
+initialization. To apply a single component:
 
 ```sh
 chezmoi apply ~/.zshrc

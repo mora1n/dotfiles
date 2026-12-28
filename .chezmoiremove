@@ -1,6 +1,8 @@
 .local/bin/tmux-sessionizer
 .config/tmux-sessionizer
 .config/yazi/plugins/relative-motions.yazi
+.config/yazi/plugins/smart-switch.yazi
+.config/yazi/plugins/smart-tab.yazi
 .config/herdr-automatic-rename/config.sh
 .config/zsh/.zimrc
 .config/zsh/.zim
