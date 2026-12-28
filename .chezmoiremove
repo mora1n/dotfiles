@@ -1,4 +1,5 @@
 .local/bin/tmux-sessionizer
+.local/bin/tmux-sesh-picker
 .config/tmux-sessionizer
 .config/yazi/plugins/relative-motions.yazi
 .config/yazi/plugins/smart-switch.yazi

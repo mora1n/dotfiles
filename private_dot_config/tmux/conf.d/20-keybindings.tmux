@@ -16,7 +16,21 @@ bind C-b send-prefix -2
 
 # Session management
 bind -N "Choose session with native tree and layout" a choose-tree -Zs
-bind -N "Choose a project session with sesh" s run-shell -E -c "#{pane_current_path}" "~/.local/bin/tmux-sesh-picker #{q:pane_current_path}"
+bind -N "Choose a project session with sesh" s run-shell "sesh connect \"\$( \
+  sesh list --icons | fzf --tmux 80%,70% \
+    --no-sort --ansi --layout=reverse \
+    --border-label ' sesh ' --prompt '⚡  ' \
+    --header '  ^a all ^t tmux ^g configs ^x zoxide ^d tmux kill ^f find' \
+    --bind 'tab:down,btab:up' \
+    --bind 'ctrl-a:change-prompt(⚡  )+reload(sesh list --icons)' \
+    --bind 'ctrl-t:change-prompt(🪟  )+reload(sesh list -t --icons)' \
+    --bind 'ctrl-g:change-prompt(⚙️  )+reload(sesh list -c --icons)' \
+    --bind 'ctrl-x:change-prompt(📁  )+reload(sesh list -z --icons)' \
+    --bind 'ctrl-f:change-prompt(🔎  )+reload(fd -H -d 2 -t d -E .Trash . ~)' \
+    --bind 'ctrl-d:execute-silent(tmux kill-session -t {2..})+change-prompt(⚡  )+reload(sesh list --icons)' \
+    --preview-window 'right:55%' \
+    --preview 'sesh preview {}' \
+)\""
 bind -N "Switch to the last session" BSpace switch-client -l
 
 bind -N "Kill a session with fzf" S display-popup -k -E "\
