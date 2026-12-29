@@ -39,8 +39,8 @@ zstyle ':fzf-tab:*' fzf-flags --color="$_dracula_fzf_colors" ${TMUX:+--no-border
 ZVM_INIT_MODE=sourcing
 ZVM_KEYTIMEOUT=0.01
 ZVM_CURSOR_STYLE_ENABLED=true
-ZVM_INSERT_MODE_CURSOR=$'\e[5 q'
-ZVM_NORMAL_MODE_CURSOR=$'\e[1 q'
+ZVM_INSERT_MODE_CURSOR=bbe
+ZVM_NORMAL_MODE_CURSOR=bbl
 ZVM_READKEY_ENGINE=zle
 
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1

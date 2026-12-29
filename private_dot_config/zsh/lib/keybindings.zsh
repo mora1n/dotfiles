@@ -45,5 +45,11 @@ _configure_vi_keybindings() {
   (( $+functions[_zsh_autosuggest_bind_widgets] )) && _zsh_autosuggest_bind_widgets
 }
 
-zvm_after_init_commands+=(_configure_vi_keybindings)
+# Deferred zvm_init runs after the first zle-line-init and with stdout redirected
+# to /dev/null by zsh-defer, so push the initial insert cursor directly to /dev/tty.
+_zvm_sync_initial_cursor() {
+  [[ -o zle && -w /dev/tty ]] && (( $+functions[zvm_update_cursor] )) && zvm_update_cursor >/dev/tty
+}
+
+zvm_after_init_commands+=(_configure_vi_keybindings _zvm_sync_initial_cursor)
 zvm_after_lazy_keybindings_commands+=(_configure_vi_keybindings)
