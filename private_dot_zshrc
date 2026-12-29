@@ -17,7 +17,7 @@ export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 
 typeset -gU path PATH fpath
-path=("$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/go/bin "${path[@]}")
+path=("$HOME/.local/bin" "$HOME/.cargo/bin" "${path[@]}")
 fpath=("$HOME/.config/zsh/functions" "$ZSH_CACHE_DIR/completions" $fpath)
 [[ -d /usr/share/zsh/site-functions ]] && fpath=(/usr/share/zsh/site-functions $fpath)
 

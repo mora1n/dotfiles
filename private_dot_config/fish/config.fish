@@ -4,7 +4,7 @@
 
 # -- Environment and Paths ---------------------------------------------------
 
-fish_add_path -g ~/.local/bin ~/.cargo/bin /usr/local/go/bin
+fish_add_path -g ~/.local/bin ~/.cargo/bin
 
 set -gx EDITOR nvim
 set -gx VISUAL nvim
